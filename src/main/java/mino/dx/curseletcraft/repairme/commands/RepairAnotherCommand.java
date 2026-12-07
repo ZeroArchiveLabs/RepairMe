@@ -2,6 +2,7 @@ package mino.dx.curseletcraft.repairme.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import mino.dx.curseletcraft.repairme.util.RepairService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
@@ -15,7 +16,7 @@ public class RepairAnotherCommand implements BasicCommand {
     @Override
     public void execute(@NonNull CommandSourceStack commandSourceStack, String @NonNull [] args) {
         if (args.length < 1) {
-            commandSourceStack.getSender().sendRichMessage("<red>Cú pháp: /repairanother <player>");
+            commandSourceStack.getSender().sendRichMessage("<red>Cú pháp: /repairanother <player> [hand|all]");
             return;
         }
 
@@ -26,7 +27,34 @@ public class RepairAnotherCommand implements BasicCommand {
             return;
         }
 
-        // TODO: repair target inventory
+        String mode = args.length >= 2 ? args[1].toLowerCase() : "all";
+        switch (mode) {
+            case "hand" -> {
+                if (RepairService.repairHand(target)) {
+                    target.sendRichMessage("<green>Vật phẩm cầm trên tay của bạn đã được sửa!");
+                    commandSourceStack.getSender().sendRichMessage(
+                            "<green>Đã sửa vật phẩm trên tay của <yellow>" + target.getName() + "</yellow>!");
+                } else {
+                    commandSourceStack.getSender().sendRichMessage(
+                            "<yellow>Vật phẩm trên tay của <yellow>" + target.getName() + "</yellow> không cần sửa hoặc không thể sửa.");
+                }
+            }
+
+            case "all" -> {
+                int repaired = RepairService.repairAll(target);
+                if (repaired > 0) {
+                    target.sendRichMessage("<green>Túi đồ của bạn đã được sửa hoàn toàn!");
+                    commandSourceStack.getSender().sendRichMessage(
+                            "<green>Đã sửa <yellow>" + repaired + "</yellow> vật phẩm trong túi đồ của <yellow>"
+                                    + target.getName() + "</yellow>!");
+                } else {
+                    commandSourceStack.getSender().sendRichMessage(
+                            "<yellow>Không có vật phẩm nào cần sửa trong túi đồ của <yellow>" + target.getName() + "</yellow>.");
+                }
+            }
+
+            default -> commandSourceStack.getSender().sendRichMessage("<red>Cú pháp: /repairanother <player> [hand|all]");
+        }
     }
 
     @Override
@@ -34,6 +62,9 @@ public class RepairAnotherCommand implements BasicCommand {
     public Collection<String> suggest(@NonNull CommandSourceStack commandSourceStack, String @NonNull [] args) {
         if (args.length == 1) {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+        }
+        if (args.length == 2) {
+            return List.of("hand", "all");
         }
         return List.of();
     }

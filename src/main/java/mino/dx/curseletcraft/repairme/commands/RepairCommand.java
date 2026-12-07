@@ -2,6 +2,7 @@ package mino.dx.curseletcraft.repairme.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import mino.dx.curseletcraft.repairme.util.RepairService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
@@ -23,17 +24,30 @@ public class RepairCommand implements BasicCommand {
 
         if (args.length == 0) {
             // Mặc định sửa đồ trên tay
-            // TODO: repair hand
+            if (RepairService.repairHand(player)) {
+                player.sendRichMessage("<green>Đã sửa vật phẩm cầm trên tay!");
+            } else {
+                player.sendRichMessage("<yellow>Vật phẩm trên tay không cần sửa hoặc không thể sửa.");
+            }
             return;
         }
 
         switch (args[0].toLowerCase()) {
             case "hand" -> {
-                // TODO: repair hand
+                if (RepairService.repairHand(player)) {
+                    player.sendRichMessage("<green>Đã sửa vật phẩm cầm trên tay!");
+                } else {
+                    player.sendRichMessage("<yellow>Vật phẩm trên tay không cần sửa hoặc không thể sửa.");
+                }
             }
 
             case "all" -> {
-                // TODO: repair all inventory
+                int repaired = RepairService.repairAll(player);
+                if (repaired > 0) {
+                    player.sendRichMessage("<green>Đã sửa <yellow>" + repaired + "</yellow> vật phẩm trong túi đồ!");
+                } else {
+                    player.sendRichMessage("<yellow>Không có vật phẩm nào cần sửa trong túi đồ.");
+                }
             }
 
             default -> player.sendRichMessage("<red>Cú pháp: /repair <hand|all>");
