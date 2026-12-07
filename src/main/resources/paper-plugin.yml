@@ -1,0 +1,8 @@
+name: RepairMe
+description: $description
+version: '${version}'
+main: mino.dx.curseletcraft.repairme.RepairMe
+api-version: '26.3'
+load: STARTUP
+authors: [ MinoMC_YTB, CurseletCraft, ConnyAI, ZeroArchiveLabs ]
+website: https://minomc.io.vn/info
